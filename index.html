@@ -81,7 +81,7 @@ header p{margin:8px 0 0;color:var(--gold2);font-size:15px}
 .nav button{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:99px;width:44px;height:44px;font-size:20px}
 .nav button:disabled{opacity:.35;cursor:default}
 .nav b{min-width:140px;text-align:center;font-weight:600}
-.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:14px 0 18px}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:14px 0 18px}
 .strip button{border:1px solid transparent;border-radius:10px;padding:6px 6px 8px;background:var(--card);color:var(--soft);text-align:left;font-size:13px}
 .strip button[aria-current=true]{border-color:var(--gold);color:var(--ink)}
 .strip .dots{display:flex;gap:3px;margin-top:5px}
@@ -99,6 +99,8 @@ main{padding-block:20px 34px}
 .day .meta{font-size:13px;color:var(--soft);line-height:1.35}
 .day .hrs{font-size:14px;font-weight:600;color:var(--gold2)}
 .day .tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;align-self:flex-start}
+.day.past{background:transparent;border:2px solid var(--line)}
+.day.past[aria-pressed=true]{border-color:var(--gold)}
 .day.closed{opacity:.6;background:transparent;border:2px dashed var(--line)}
 .day .logged{font-size:12px;font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 22px;font-size:14px;color:var(--soft)}
@@ -389,7 +391,7 @@ const TX = {
   stRes: 'Reservations', stWx: 'Weather forecast', stLogged: 'Saved updates', old: 'old', refresh: n => `${n} days old: refresh`, none: 'none',
   saveLocal: 'Saved in this browser only', saveOnline: 'Saved online for everyone using this app', saveConnect: 'Connecting to the online save…',
   saveFail: 'Not saved online right now (kept in this browser)', saveView: 'Not saved online: you can only view this app', saveNoReach: 'Online save not reachable yet (kept in this browser)',
-  weekOf: 'Week of', past: (n, s) => `Past: ${n} guests (${s})`, pastOnly: 'Past', closed: 'Not bookable: likely closed', outside: 'Outside the forecast',
+  weekOf: 'Week of', fcWas: 'Forecast was', pastFill: 'Add how it went →', past: (n, s) => `Past: ${n} guests (${s})`, pastOnly: 'Past', closed: 'Not bookable: likely closed', outside: 'Outside the forecast',
   booked: n => `${n} booked so far`, ownWx: 'Own weather', fc: 'Forecast', staffShort: n => `≈ ${n} staff`, logged: 'Saved',
   tags: { public_holiday: 'Public holiday', school_vacation: 'School holiday', carnival: 'Carnival', local_event: 'Local event' },
   lgD: ['Quiet: under 120 guests', 'Normal: 120–179', 'Busy: 180 or more'], lgL: ['Quiet: 0–5 guests', 'Normal: 6–19', 'Busy: 20 or more'],
@@ -455,7 +457,7 @@ const TX = {
   stRes: 'Reserveringen', stWx: 'Weersverwachting', stLogged: 'Opgeslagen updates', old: 'oud', refresh: n => `${n} dagen oud: bijwerken`, none: 'geen',
   saveLocal: 'Alleen opgeslagen in deze browser', saveOnline: 'Online opgeslagen voor iedereen die de app gebruikt', saveConnect: 'Verbinden met online opslag…',
   saveFail: 'Nu niet online opgeslagen (bewaard in deze browser)', saveView: 'Niet online opgeslagen: je kunt deze app alleen bekijken', saveNoReach: 'Online opslag nog niet bereikbaar (bewaard in deze browser)',
-  weekOf: 'Week van', past: (n, s) => `Voorbij: ${n} gasten (${s})`, pastOnly: 'Voorbij', closed: 'Niet te reserveren: waarschijnlijk dicht', outside: 'Buiten de voorspelling',
+  weekOf: 'Week van', fcWas: 'Voorspelling was', pastFill: 'Vul in hoe het ging →', past: (n, s) => `Voorbij: ${n} gasten (${s})`, pastOnly: 'Voorbij', closed: 'Niet te reserveren: waarschijnlijk dicht', outside: 'Buiten de voorspelling',
   booked: n => `${n} gereserveerd tot nu toe`, ownWx: 'Eigen weer', fc: 'Verwachting', staffShort: n => `≈ ${n} personeel`, logged: 'Opgeslagen',
   tags: { public_holiday: 'Feestdag', school_vacation: 'Schoolvakantie', carnival: 'Carnaval', local_event: 'Evenement' },
   lgD: ['Rustig: minder dan 120 gasten', 'Normaal: 120–179', 'Druk: 180 of meer'], lgL: ['Rustig: 0–5 gasten', 'Normaal: 6–19', 'Druk: 20 of meer'],
@@ -494,7 +496,8 @@ const TX = {
  }
 };
 
-const S = Object.assign({ svc: 'dinner', week: 0, sel: null, lang: 'en', mode: 'dark' }, store.get('zb-ui', {}));
+const S = Object.assign({ svc: 'dinner', week: 1, sel: null, lang: 'en', mode: 'dark' }, store.get('zb-ui', {}));
+if (!S.v2) { S.week = 1; S.v2 = 1; }
 const T = () => TX[S.lang] || TX.en;
 const NAME = c => T()[c];
 const fmt = (ds, o) => E.parse(ds).toLocaleDateString(T().locale, o);
@@ -577,9 +580,11 @@ function staff(ds, svc) {
 }
 const lastHist = () => Object.keys(HIST).sort().pop();
 const inSystem = ds => !!HIST[ds] || ds > lastHist();
-function weeks() { const a = E.parse(ASOF), mon = E.add(a, -((a.getDay() + 6) % 7)); return [...Array(8)].map((_, i) => E.key(E.add(mon, 7 * i))); }
+function weeks() { const a = E.parse(ASOF), mon = E.add(a, -((a.getDay() + 6) % 7) - 7); return [...Array(9)].map((_, i) => E.key(E.add(mon, 7 * i))); }
 const lastDay = () => E.key(E.add(E.parse(ASOF), 55));
 const isForecastDay = ds => ds >= ASOF && ds <= lastDay() && inSystem(ds);
+const isPastDay = ds => ds < ASOF && ds >= E.key(E.add(E.parse(ASOF), -14)) && !!HIST[ds];
+const isOpenable = ds => isForecastDay(ds) || isPastDay(ds);
 function snapshot() {
   for (let i = 0; i <= 55; i++) {
     const ds = E.key(E.add(E.parse(ASOF), i)); if (!inSystem(ds)) continue;
@@ -619,10 +624,17 @@ function renderPlanner() {
   $('strip').innerHTML = W.map((w, i) => `<button data-w="${i}" aria-current="${i === S.week}">${t.weekOf} ${fmt(w, { day: 'numeric', month: 'short' })}<div class="dots">${[...Array(7)].map((_, k) => {
     const ds = E.key(E.add(E.parse(w), k)); return `<i class="${isForecastDay(ds) ? predict(ds, S.svc).c : ''}"></i>`; }).join('')}</div></button>`).join('');
   const L = S.svc === 'dinner' ? t.lgD : t.lgL; ['q', 'n', 'b'].forEach((k, i) => $('lg-' + k).textContent = L[i]);
-  if (!S.sel || !isForecastDay(S.sel)) S.sel = [...Array(56)].map((_, i) => E.key(E.add(E.parse(ASOF), i))).find(isForecastDay);
+  if (!S.sel || !isOpenable(S.sel)) S.sel = [...Array(56)].map((_, i) => E.key(E.add(E.parse(ASOF), i))).find(isForecastDay);
   $('week').innerHTML = [...Array(7)].map((_, k) => {
     const ds = E.key(E.add(E.parse(w0), k));
     const head = `<span class="dn">${fmt(ds, { weekday: 'short' })}</span><span class="dd">${fmt(ds, { day: 'numeric', month: 'short' })}</span>`;
+    if (isPastDay(ds)) {
+      const k2 = `${S.svc}|${ds}`, b = bestSnap(k2, ds), pc = b ? b.c : predict(ds, S.svc).c, fb = FB[k2], a = actual(ds, S.svc);
+      return `<button class="day past" data-d="${ds}" aria-pressed="${ds === S.sel}">${head}
+        <span class="meta">${t.fcWas}</span><span class="big c-${pc}">${NAME(pc)}</span>
+        <span class="meta">${a ? esc(t.past(a.n, t[a.src])) : ''}</span>
+        ${fb && fb.a ? `<span class="logged">${t.logged}: ${NAME(fb.a)}${fb.a === pc ? ' ✓' : ''}</span>` : `<span class="hrs">${t.pastFill}</span>`}</button>`;
+    }
     if (!isForecastDay(ds)) {
       const a = ds < ASOF ? actual(ds, S.svc) : null;
       const why = ds < ASOF ? (a ? t.past(a.n, t[a.src]) : t.pastOnly) : !inSystem(ds) ? t.closed : t.outside;
@@ -789,7 +801,7 @@ $('f-res').onchange = async e => {
     if (!n) throw new Error('no rows');
     const keep = E.key(E.add(new Date(), -120));
     HIST = Object.fromEntries(Object.entries(H).filter(([d]) => d >= keep));
-    ASOF = todayKey(); store.set('zb-hist', HIST); store.set('zb-asof', ASOF); S.week = 0; S.sel = null;
+    ASOF = todayKey(); store.set('zb-hist', HIST); store.set('zb-asof', ASOF); S.week = 1; S.sel = null;
     $('f-st').textContent = T().fLoaded(n); snapshot(); renderAll(); pushState(); cloudPut('snapshots', ASOF, snapDoc(ASOF));
   } catch { $('f-st').textContent = T().fBad; }
 };
@@ -849,7 +861,7 @@ $('lang-nl').onclick = () => { S.lang = 'nl'; renderAll(); };
 $('mode-dark').onclick = () => { S.mode = 'dark'; applyStatic(); save(); };
 $('mode-light').onclick = () => { S.mode = 'light'; applyStatic(); save(); };
 $('prev').onclick = () => { S.week = Math.max(0, S.week - 1); renderPlanner(); save(); };
-$('next').onclick = () => { S.week = Math.min(7, S.week + 1); renderPlanner(); save(); };
+$('next').onclick = () => { S.week = Math.min(8, S.week + 1); renderPlanner(); save(); };
 $('strip').onclick = e => { const b = e.target.closest('[data-w]'); if (b) { S.week = +b.dataset.w; renderPlanner(); save(); } };
 $('week').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { S.sel = b.dataset.d; DRAFT = null; WXD = null; renderPlanner(); save(); } };
 $('sv-tab').onclick = e => {
@@ -892,7 +904,7 @@ $('fb-del').onclick = async () => {
 addEventListener('hashchange', setView);
 document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea') || !$('v-results').hidden || !$('v-data').hidden) return;
-  if (e.key === 'ArrowRight' && S.week < 7) { S.week++; renderPlanner(); }
+  if (e.key === 'ArrowRight' && S.week < 8) { S.week++; renderPlanner(); }
   if (e.key === 'ArrowLeft' && S.week > 0) { S.week--; renderPlanner(); }
 });
 
@@ -907,7 +919,7 @@ async function pullData() {      // reservations and weather, updated every morn
       const last = Object.keys(v.HIST || {}).sort().pop();
       for (const d of Object.keys(H)) if (d >= v.ASOF && !(v.HIST || {})[d] && d <= last) delete H[d];
       HIST = H; ASOF = v.ASOF; if (v.FC) FC = v.FC; store.set('zb-hist', HIST); store.set('zb-asof', ASOF); store.set('zb-forecast', FC);
-      S.week = 0; snapshot(); rerender(); pullSheet();
+      S.week = 1; snapshot(); rerender(); pullSheet();
     }
   } catch { /* offline: keep what we have */ }
 }
