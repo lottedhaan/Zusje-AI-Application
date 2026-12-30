@@ -385,7 +385,7 @@ const TX = {
   how: ['About 3 weeks ahead: a random forest on the calendar, holidays, events and the guests 3 and 4 weeks earlier. Busy as soon as the chance of busy is 30% or more.',
         'A few days ahead: XGBoost with the weather forecast added. Busy from 25%.',
         'Bookings so far: when the reservations for a day already reach the busy line (180 for dinner, 20 for lunch), the day is shown as busy whatever the model says.',
-        'Staff: the number of Bediening shifts planned in Shiftbase (Sep–Dec 2026) on days with the same class, split into Monday–Thursday and Friday–Sunday. Evening: blue Bediening shifts; lunch: purple Bed. Lunch and green Bed. openen shifts. Above 170 guests (busy dinners, or more than 170 booked) always 12 people.',
+        'Staff: the number of Bediening shifts planned in Shiftbase (Sep–Dec 2026) on days with the same class, split into Monday–Thursday and Friday–Sunday. Evening: blue Bediening shifts; lunch: purple Bed. Lunch and green Bed. openen shifts. Evenings always have at least 8 and at most 12 people; above 170 guests (busy dinners, or more than 170 booked) always 12.',
         'Tested on May–October 2026: 3 weeks ahead 59% right and 84% of busy dinners caught; with weather 62% and 74%.'],
   sub: (a, b) => `Forecast per service from ${a} to ${b}`,
   stRes: 'Reservations', stWx: 'Weather forecast', stLogged: 'Saved updates', old: 'old', refresh: n => `${n} days old: refresh`, none: 'none',
@@ -451,7 +451,7 @@ const TX = {
   how: ['Ongeveer 3 weken vooruit: een random forest op de kalender, feestdagen, evenementen en de gasten van 3 en 4 weken eerder. Druk zodra de kans op druk 30% of meer is.',
         'Een paar dagen vooruit: XGBoost met de weersverwachting erbij. Druk vanaf 25%.',
         'Reserveringen tot nu toe: als de reserveringen voor een dag al de grens voor druk halen (180 bij diner, 20 bij lunch), staat de dag op druk, wat het model ook zegt.',
-        'Personeel: het aantal bedieningsdiensten in Shiftbase (sep–dec 2026) op dagen met dezelfde klasse, apart voor maandag–donderdag en vrijdag–zondag. Avond: blauwe Bediening-diensten; lunch: paarse Bed. Lunch- en groene Bed. openen-diensten. Boven de 170 gasten (drukke diners, of meer dan 170 gereserveerd) altijd 12 mensen.',
+        'Personeel: het aantal bedieningsdiensten in Shiftbase (sep–dec 2026) op dagen met dezelfde klasse, apart voor maandag–donderdag en vrijdag–zondag. Avond: blauwe Bediening-diensten; lunch: paarse Bed. Lunch- en groene Bed. openen-diensten. \'s Avonds altijd minimaal 8 en maximaal 12 mensen; boven de 170 gasten (drukke diners, of meer dan 170 gereserveerd) altijd 12.',
         'Getest op mei–oktober 2026: 3 weken vooruit 59% goed en 84% van de drukke diners herkend; met weer 62% en 74%.'],
   sub: (a, b) => `Voorspelling per service van ${a} tot ${b}`,
   stRes: 'Reserveringen', stWx: 'Weersverwachting', stLogged: 'Opgeslagen updates', old: 'oud', refresh: n => `${n} dagen oud: bijwerken`, none: 'geen',
@@ -576,6 +576,7 @@ function staff(ds, svc) {
   const s = svc === 'dinner' ? h.evening : h.lunch, hb = HIST[ds], bk = hb ? hb[0] : null;
   const out = { mid: s[1], lo: s[0], hi: s[2], n: s[3], day: h.day[1], c: r.c, part, planned: M.planned ? M.planned[ds] : null, rule: false };
   if (svc === 'dinner' && (r.c === 'busy' || (bk != null && bk > 170))) Object.assign(out, { mid: 12, lo: 12, hi: 12, day: Math.max(out.day, 12), rule: true });
+  if (svc === 'dinner') { const cl = x => Math.min(12, Math.max(8, x)); out.mid = cl(out.mid); out.lo = cl(out.lo); out.hi = cl(out.hi); }
   return out;
 }
 const lastHist = () => Object.keys(HIST).sort().pop();
