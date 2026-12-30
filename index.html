@@ -752,7 +752,7 @@ function renderResults() {
 }
 
 // ---------- online saving (Google Sheet) and daily data (data.json) ----------
-const SHEET = '/*SHEET_URL*/'.startsWith('https://') ? '/*SHEET_URL*/' : '';
+const SHEET = 'https://script.google.com/macros/s/AKfycbwJgSSyrorCzEyJEXiGmbPs2rTK3NIdd96mYBy9_QAsIsRIFMdQ6ndQGdm52N9fPJ8kxg/exec'.startsWith('https://') ? 'https://script.google.com/macros/s/AKfycbwJgSSyrorCzEyJEXiGmbPs2rTK3NIdd96mYBy9_QAsIsRIFMdQ6ndQGdm52N9fPJ8kxg/exec' : '';
 const setSave = k => { SAVE = k; const el = $('savestate'); if (el) el.textContent = T()[k]; };
 async function cloudPut(type, id, data) {
   if (!SHEET) return true;
