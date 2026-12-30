@@ -948,31 +948,5 @@ setInterval(() => { if (!document.hidden) pullData(); }, 15 * 60000);
 snapshot(); renderAll();
 }
 </script>
-<style>
-@media(max-width:600px){
- header{padding-block:14px 0}
- header h1{font-size:30px}
- header p{font-size:13px;margin-top:4px}
- header .top{gap:10px}
- .ctl{gap:6px}
- .seg button{min-height:36px;padding:0 13px}
- .seg.small button{min-height:32px;padding:0 10px;font-size:13px}
- .status{font-size:12px;margin:10px 0 12px;gap:4px 12px}
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;gap:0;background:var(--wine);border-top:1px solid var(--rule);border-bottom:0;padding:0 0 env(safe-area-inset-bottom);flex-wrap:nowrap}
- .tabs a{flex:1;text-align:center;padding:14px 4px 12px;font-size:14px;border-bottom:0;border-top:3px solid transparent}
- .tabs a[aria-current=page]{border-color:var(--gold);color:var(--gold2)}
- body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
- main{padding-block:14px 24px}
- .strip{display:flex;overflow-x:auto;gap:6px;margin:10px -16px 14px;padding:0 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
- .strip::-webkit-scrollbar,.week::-webkit-scrollbar{display:none}
- .strip button{flex:0 0 96px;scroll-snap-align:start}
- .week{display:flex;overflow-x:auto;gap:8px;margin:0 -16px;padding:0 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
- .week .day{flex:0 0 42%;min-height:0;scroll-snap-align:start}
- .day .dd{font-size:20px}
- .legend{font-size:12px;margin:10px 0 16px}
- aside{padding:16px;border-radius:14px;gap:20px}
- aside h2{font-size:26px}
-}
-</style>
 </body>
 </html>
